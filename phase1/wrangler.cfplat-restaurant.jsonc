@@ -1,0 +1,46 @@
+// cfplat-restaurant — restaurant.md2labs.com (build-out 4): synthetic mobile food ordering.
+//   Access app "cfplat-restaurant — Flagship Demo Restaurant" (0b4f7581-42b8-48dd-b074-ecdac7092f72) gates the hostname,
+//   created BEFORE this route; the Worker re-verifies the JWT (aud below).
+//   D1 cfplat-core (rest_* tables, restaurant-schema.sql) · KV cfplat-cache (rest:menu:v1) · R2 cfplat-assets (restaurant/menu/)
+//   Queue cfplat-restaurant-orders (producer + consumer here) · Workflow cfplat-restaurant-order · JOURNEY DO.
+// Optional secret (owner): CFPLAT_TURNSTILE_SECRET (same widget; md2labs.com in its list covers this subdomain).
+// Build-out 7: Workers AI (concierge, via AI Gateway) · K2 stream cfplat_restaurant_events (producer binding ORDER_EVENTS)
+//   · Agents SDK FoodConcierge DO (SQLite, migration v1) · cron every minute (K2 subscription pull).
+//   Optional secret (owner): CFPLAT_K2_TOKEN (API token, K2 Consume) — consumers stay "awaiting token" without it.
+// No workers.dev, no preview URLs. Rollback: DEPLOYMENT_GUIDE.md "Restaurant rollback".
+{
+	"name": "cfplat-restaurant",
+	"account_id": "00000000000000000000000000000000",
+	"main": "src/restaurant-main.ts",
+	"compatibility_date": "2026-10-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true },
+	"workers_dev": false,
+	"preview_urls": false,
+	"vars": {
+		"TEAM_DOMAIN": "your-team.cloudflareaccess.com",
+		"ACCESS_AUD": "0000000000000000000000000000000000000000000000000000000000000000",
+		"SERVICE_NAME": "cfplat-restaurant",
+		"TURNSTILE_SITEKEY": "0x4AAAAAAA_PLACEHOLDER_SITEKEY",
+		"K2_ENDPOINT": "https://ad6842e414ed44b38fba188c464536c1.k2.cloudflarestorage.com"
+	},
+	"ai": { "binding": "AI" },
+	"k2": [{ "binding": "ORDER_EVENTS", "stream": "ad6842e414ed44b38fba188c464536c1" }],
+	"triggers": { "crons": ["* * * * *"] },
+	"d1_databases": [{ "binding": "DB", "database_name": "cfplat-core", "database_id": "00000000-0000-0000-0000-000000000000" }],
+	"kv_namespaces": [{ "binding": "CACHE", "id": "22222222222222222222222222222222" }],
+	"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "cfplat-assets" }],
+	"queues": {
+		"producers": [{ "binding": "FOOD_ORDERS", "queue": "cfplat-restaurant-orders" }],
+		"consumers": [{ "queue": "cfplat-restaurant-orders", "max_batch_size": 5, "max_batch_timeout": 2, "max_retries": 3 }]
+	},
+	"workflows": [{ "name": "cfplat-restaurant-order", "binding": "FOOD_FLOW", "class_name": "FoodOrderFlow" }],
+	"durable_objects": {
+		"bindings": [
+			{ "name": "JOURNEY", "class_name": "JourneyRoom", "script_name": "cfplat-journey" },
+			{ "name": "CONCIERGE", "class_name": "FoodConcierge" }
+		]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["FoodConcierge"] }],
+	"routes": [{ "pattern": "restaurant.md2labs.com", "custom_domain": true }]
+}

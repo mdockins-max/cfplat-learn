@@ -1,0 +1,250 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "cfplat demo API \u2014 restaurant.md2labs.com",
+    "version": "2026-11-04",
+    "description": "Cloudflare Platform Demo (synthetic data only). Generated from phase1/src/apishield/inventory.ts; upload with validation_enabled=false, save operations, then enable."
+  },
+  "servers": [
+    {
+      "url": "https://restaurant.md2labs.com"
+    }
+  ],
+  "paths": {
+    "/agent/concierge": {
+      "get": {
+        "summary": "Food concierge agent (WebSocket upgrade; Agents SDK)",
+        "operationId": "get_restaurant_agent_concierge",
+        "tags": [
+          "cfplat-restaurant",
+          "cfplat-ai-chat",
+          "cfplat-websocket"
+        ],
+        "responses": {
+          "default": {
+            "description": "Switching Protocols (WebSocket) or JSON error"
+          }
+        }
+      }
+    },
+    "/api/aig/log/{logId}": {
+      "get": {
+        "summary": "AI Gateway log verify for the reply footer (metadata.app must be Restaurant)",
+        "operationId": "get_restaurant_api_aig_log_logId",
+        "tags": [
+          "cfplat-restaurant",
+          "cfplat-ai-gateway"
+        ],
+        "parameters": [
+          {
+            "name": "logId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/cart/add": {
+      "post": {
+        "summary": "Add a menu item to the cart",
+        "operationId": "post_restaurant_cart_add",
+        "tags": [
+          "cfplat-restaurant",
+          "cfplat-cart"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "item_id": {
+                    "type": "string",
+                    "pattern": "^m-[a-z]{2,16}$"
+                  }
+                },
+                "required": [
+                  "item_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/cart/update": {
+      "post": {
+        "summary": "Update a cart quantity",
+        "operationId": "post_restaurant_cart_update",
+        "tags": [
+          "cfplat-restaurant",
+          "cfplat-cart"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "item_id": {
+                    "type": "string",
+                    "pattern": "^m-[a-z]{2,16}$"
+                  },
+                  "qty": {
+                    "type": "string",
+                    "pattern": "^[0-9]{1,2}$"
+                  }
+                },
+                "required": [
+                  "item_id",
+                  "qty"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/checkout": {
+      "post": {
+        "summary": "Place a food order (simulated payment; Turnstile when enabled)",
+        "operationId": "post_restaurant_checkout",
+        "tags": [
+          "cfplat-restaurant",
+          "cfplat-checkout"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pickup_name": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "payment": {
+                    "type": "string",
+                    "enum": [
+                      "demo-card",
+                      "demo-wallet"
+                    ]
+                  },
+                  "cf-turnstile-response": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "pickup_name",
+                  "payment"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/orders/{orderId}": {
+      "get": {
+        "summary": "Order status poll",
+        "operationId": "get_restaurant_api_orders_orderId",
+        "tags": [
+          "cfplat-restaurant",
+          "cfplat-poll"
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^r_[0-9a-f]{16}$"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/concierge/start": {
+      "post": {
+        "summary": "Start a concierge guest session (empty form)",
+        "operationId": "post_restaurant_concierge_start",
+        "tags": [
+          "cfplat-restaurant",
+          "cfplat-session"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/stream/pull": {
+      "post": {
+        "summary": "Employee: manual K2 stream pull (empty form)",
+        "operationId": "post_restaurant_stream_pull",
+        "tags": [
+          "cfplat-restaurant",
+          "cfplat-admin"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check (JSON)",
+        "operationId": "get_restaurant_health",
+        "tags": [
+          "cfplat-restaurant",
+          "cfplat-health"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    }
+  }
+}

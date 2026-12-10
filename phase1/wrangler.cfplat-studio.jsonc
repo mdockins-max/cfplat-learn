@@ -1,0 +1,37 @@
+// cfplat-studio — studio.md2labs.com (Phase 5: AI Developer Studio). Access app 97d554d4-1e56-4999-bbd5-d71f40f45f50.
+// Rollback: `npx wrangler rollback fd0be8a1 -c wrangler.cfplat-studio.jsonc` (styled stub); data rollback studio-rollback.sql;
+// index rollback `npx wrangler vectorize delete cfplat-studio-kb` (only after the rollback deploy, nothing else uses it).
+{
+	"name": "cfplat-studio",
+	"account_id": "00000000000000000000000000000000",
+	"main": "src/studio-main.ts",
+	"compatibility_date": "2026-10-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true },
+	"workers_dev": false,
+	"preview_urls": false,
+	"vars": {
+		"TEAM_DOMAIN": "your-team.cloudflareaccess.com",
+		"ACCESS_AUD": "0000000000000000000000000000000000000000000000000000000000000000",
+		"SERVICE_NAME": "cfplat-studio",
+		"ARTIFACTS_DAILY_CAP": "40",
+		"SANDBOX_DAILY_CAP": "20",
+		"AISEARCH_DAILY_CAP": "20"
+	},
+	// Wave 1: Artifacts namespace cfplat-studio (auto-created with repo cfplat-studio-outputs on the first save).
+	"artifacts": [{ "binding": "ARTIFACTS", "namespace": "cfplat-studio" }],
+	// Wave 2: Sandboxes. LOADER = Dynamic Workers (isolate sandbox, globalOutbound null). SANDBOX = cfplat-sandbox's
+	// RPC entrypoint (Linux microVM sandbox). AI_SEARCH = the single instance cfplat-studio-handbook (default namespace).
+	"worker_loaders": [{ "binding": "LOADER" }],
+	"services": [{ "binding": "SANDBOX", "service": "cfplat-sandbox", "entrypoint": "SandboxService" }],
+	"ai_search": [{ "binding": "AI_SEARCH", "instance_name": "cfplat-studio-handbook" }],
+	"ai": { "binding": "AI" },
+	"d1_databases": [{ "binding": "DB", "database_name": "cfplat-core", "database_id": "00000000-0000-0000-0000-000000000000" }],
+	"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "cfplat-assets" }],
+	"vectorize": [{ "binding": "VECTORS", "index_name": "cfplat-studio-kb" }],
+	"durable_objects": {
+		"bindings": [{ "name": "JOURNEY", "class_name": "JourneyRoom", "script_name": "cfplat-journey" }]
+	},
+	"triggers": { "crons": ["*/15 * * * *"] },
+	"routes": [{ "pattern": "studio.md2labs.com", "custom_domain": true }]
+}

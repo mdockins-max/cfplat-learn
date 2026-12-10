@@ -1,0 +1,19 @@
+// cfplat-sandbox (Wave 2): Linux microVM sandbox for the Studio agent's run_code tool.
+// No hostname: workers_dev + preview URLs off, no routes. Reached only through cfplat-studio's service binding
+// (entrypoint SandboxService). Container: Cloudflare-managed image cloudflare/debian-trixie (chosen in code, no
+// Dockerfile, no local Docker), instance lite, enableInternet false, 2 min idle timeout. max_instances is not
+// supported for Durable Object-managed containers; the number of VMs is bounded by one sandbox per person + daily caps.
+// Rollback: delete this Worker (`npx wrangler delete -c wrangler.cfplat-sandbox.jsonc`) after removing the
+// SANDBOX service binding from cfplat-studio. Holds no secrets and no data.
+{
+	"name": "cfplat-sandbox",
+	"account_id": "00000000000000000000000000000000",
+	"main": "src/sandbox-main.ts",
+	"compatibility_date": "2026-10-01",
+	"observability": { "enabled": true },
+	"workers_dev": false,
+	"preview_urls": false,
+	"containers": [{ "class_name": "CodeSandbox", "scheduling_policy": "durable_object" }],
+	"durable_objects": { "bindings": [{ "name": "CODE_SANDBOX", "class_name": "CodeSandbox" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["CodeSandbox"] }]
+}

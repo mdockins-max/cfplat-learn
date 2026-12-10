@@ -1,0 +1,26 @@
+// cfplat-api — api.md2labs.com. Phase 4A: /m2m/* behind Access app cfplat-api-m2m (Service Auth only).
+// ACCESS_AUD = host app (employees, placeholder pages); M2M_AUD = path app (service tokens only, checked alone on /m2m).
+// Rollback: main back to "src/internal-stub.ts", drop M2M_AUD/DB/durable_objects, deploy (or wrangler rollback cf9dfda2).
+{
+	"name": "cfplat-api",
+	"account_id": "00000000000000000000000000000000",
+	"main": "src/api.ts",
+	"compatibility_date": "2026-10-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true },
+	"workers_dev": false,
+	"vars": {
+		"TEAM_DOMAIN": "your-team.cloudflareaccess.com",
+		"ACCESS_AUD": "0000000000000000000000000000000000000000000000000000000000000000",
+		"M2M_AUD": "0000000000000000000000000000000000000000000000000000000000000000",
+		"SERVICE_NAME": "cfplat-api",
+		"EXPERIENCE": "api"
+	},
+	"d1_databases": [
+		{ "binding": "DB", "database_name": "cfplat-core", "database_id": "00000000-0000-0000-0000-000000000000" }
+	],
+	"durable_objects": {
+		"bindings": [{ "name": "JOURNEY", "class_name": "JourneyRoom", "script_name": "cfplat-journey" }]
+	},
+	"routes": [{ "pattern": "api.md2labs.com", "custom_domain": true }]
+}

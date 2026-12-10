@@ -1,0 +1,521 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "cfplat demo API \u2014 bank.md2labs.com",
+    "version": "2026-11-04",
+    "description": "Cloudflare Platform Demo (synthetic data only). Generated from phase1/src/apishield/inventory.ts; upload with validation_enabled=false, save operations, then enable."
+  },
+  "servers": [
+    {
+      "url": "https://bank.md2labs.com"
+    }
+  ],
+  "paths": {
+    "/api/assistant": {
+      "post": {
+        "summary": "Read-only banking assistant turn (dynamic route via AI Gateway)",
+        "operationId": "post_bank_api_assistant",
+        "tags": [
+          "cfplat-bank",
+          "cfplat-ai-chat"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "maxLength": 400,
+                    "minLength": 1
+                  },
+                  "history": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "user",
+                            "assistant"
+                          ]
+                        },
+                        "content": {
+                          "type": "string",
+                          "maxLength": 8000
+                        }
+                      },
+                      "required": [
+                        "role",
+                        "content"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/aig/log/{logId}": {
+      "get": {
+        "summary": "AI Gateway log verify for the reply footer (metadata.app must be Bank)",
+        "operationId": "get_bank_api_aig_log_logId",
+        "tags": [
+          "cfplat-bank",
+          "cfplat-ai-gateway"
+        ],
+        "parameters": [
+          {
+            "name": "logId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/register": {
+      "post": {
+        "summary": "Open a bank account",
+        "operationId": "post_bank_register",
+        "tags": [
+          "cfplat-bank"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "display_name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "display_name",
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "summary": "Bank sign-in (lockout after 5 failures)",
+        "operationId": "post_bank_login",
+        "tags": [
+          "cfplat-bank"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/auth/continue": {
+      "get": {
+        "summary": "One-time sign-in code \u2192 session cookie",
+        "operationId": "get_bank_auth_continue",
+        "tags": [
+          "cfplat-bank",
+          "cfplat-session"
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{48}$"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/logout": {
+      "get": {
+        "summary": "Sign out",
+        "operationId": "get_bank_logout",
+        "tags": [
+          "cfplat-bank",
+          "cfplat-session"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/transfer": {
+      "post": {
+        "summary": "Transfer funds (idempotent; risk scoring; Turnstile when enabled)",
+        "operationId": "post_bank_transfer",
+        "tags": [
+          "cfplat-bank",
+          "cfplat-transfer-funds"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idem": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^ac_[0-9a-f]{16}$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^(acct:ac_[0-9a-f]{16}|payee:py_[0-9a-f]{16})$"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "memo": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "cf-turnstile-response": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "idem",
+                  "from",
+                  "to",
+                  "amount"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/transfers/{transferId}": {
+      "get": {
+        "summary": "Transfer / deposit status poll",
+        "operationId": "get_bank_api_transfers_transferId",
+        "tags": [
+          "cfplat-bank",
+          "cfplat-poll"
+        ],
+        "parameters": [
+          {
+            "name": "transferId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^tr_[0-9a-f]{16}$"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/payees": {
+      "post": {
+        "summary": "Add a payee (synthetic 4-digit reference)",
+        "operationId": "post_bank_payees",
+        "tags": [
+          "cfplat-bank"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "tail": {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "tail"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/deposit": {
+      "post": {
+        "summary": "Mobile check deposit (multipart image upload, \u2264 2 MiB)",
+        "operationId": "post_bank_api_deposit",
+        "tags": [
+          "cfplat-bank",
+          "cfplat-upload"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/statements/pdf": {
+      "post": {
+        "summary": "Download a statement PDF (Browser Run)",
+        "operationId": "post_bank_statements_pdf",
+        "tags": [
+          "cfplat-bank"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "type": "string",
+                    "pattern": "^(all|ac_[0-9a-f]{16})$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/core/start": {
+      "post": {
+        "summary": "Start the core-ledger container",
+        "operationId": "post_bank_api_core_start",
+        "tags": [
+          "cfplat-bank"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/core/status": {
+      "get": {
+        "summary": "Core-ledger status poll",
+        "operationId": "get_bank_api_core_status",
+        "tags": [
+          "cfplat-bank",
+          "cfplat-poll"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/admin/review": {
+      "post": {
+        "summary": "Employee: approve/decline a flagged transfer",
+        "operationId": "post_bank_admin_review",
+        "tags": [
+          "cfplat-bank",
+          "cfplat-admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^tr_[0-9a-f]{16}$"
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "approved",
+                      "declined"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "decision"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/admin/core": {
+      "post": {
+        "summary": "Employee: start/stop the core-ledger container",
+        "operationId": "post_bank_admin_core",
+        "tags": [
+          "cfplat-bank",
+          "cfplat-admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "stop"
+                    ]
+                  }
+                },
+                "required": [
+                  "op"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check (JSON)",
+        "operationId": "get_bank_health",
+        "tags": [
+          "cfplat-bank",
+          "cfplat-health"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    }
+  }
+}

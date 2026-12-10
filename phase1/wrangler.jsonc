@@ -1,0 +1,23 @@
+// Phase 1 scaffold config — template for each cfplat-* deployment.
+// Deploys are executed per-worker (name replaced via --name or per-env config).
+// Bindings are set through the API upload metadata (plain text vars — no secrets in Phase 1).
+{
+	// "$schema": "node_modules/wrangler/config-schema.json",
+	"name": "cfplat-app",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-10-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true },
+	"vars": {
+		"TEAM_DOMAIN": "your-team.cloudflareaccess.com",
+		// ACCESS_AUD is injected per-deploy from the created Access app's AUD tag.
+		// SERVICE_NAME / EXPERIENCE are injected per-deploy (cfplat-app: store+bank, cfplat-api, cfplat-portal, cfplat-studio, cfplat-journey, cfplat-zt).
+	},
+	// Custom domains are attached post-upload via POST /accounts/{account_id}/workers/domains:
+	//   cfplat-app    -> store.md2labs.com, bank.md2labs.com
+	//   cfplat-api    -> api.md2labs.com
+	//   cfplat-portal -> portal.md2labs.com
+	//   cfplat-studio -> studio.md2labs.com
+	//   cfplat-journey-> journey.md2labs.com
+	//   cfplat-zt     -> zt.md2labs.com
+}

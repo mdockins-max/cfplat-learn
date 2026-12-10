@@ -1,0 +1,25 @@
+{
+  "zone": "md2labs.com (11111111111111111111111111111111)",
+  "taken": "2026-11-04 (session 6), before the API Shield setup for the cfplat demo hosts",
+  "api_gateway_configuration": { "auth_id_characteristics": [ { "type": "header", "name": "x-session-id" } ] },
+  "schema_validation_settings": { "validation_default_mitigation_action": "none", "validation_override_mitigation_action": null },
+  "schemas": [ { "id": "abaac0f1-5d58-4c2c-a54d-c4d5284df6f0", "name": "openapi.yaml (Garrett honeypot, garrett.md2labs.com)", "validation_enabled": true } ],
+  "operations": [
+    "GET api-demo.md2labs.com/api/v1/accounts/{var1}/balance (c0829368)",
+    "POST api-demo.md2labs.com/api/v1/transferFunds (42a0d62b)",
+    "GET api-demo.md2labs.com/api/v1/users/{var1}/accounts (96f0b503)",
+    "POST portal.md2labs.com/api/ai (836ab2f3, cf-llm, added earlier in session 6)",
+    "POST store.md2labs.com/api/shop-assistant (55634dd1, cf-llm, added earlier in session 6)",
+    "POST bank.md2labs.com/api/assistant (ce8d95a0, cf-llm, added earlier in session 6)"
+  ],
+  "ratelimit_ruleset": {
+    "id": "677a3b9f2a9b4503ada5fdd3eea6d002", "version": "12",
+    "rules": [
+      { "id": "aa2091e5fbcf40e2b776d057f5c63d49", "description": " /miked 404 5req_1min block", "note": "custom HTML 418 response body not copied here (unchanged by this work)" },
+      { "id": "e1cf325e72614e108ae2d8d88a56b3f2", "description": "/api/login 5req_1min block" },
+      { "id": "c6e85f56ef7345f3b064343745dfead4", "description": "Leaked credential check [Template]", "enabled": false }
+    ]
+  },
+  "custom_ruleset": { "id": "11daf74f68f047bea2153eb8d1b22bec", "version_after_rule0_fix": "70" },
+  "note": "No secrets. Rollback: PUT api_gateway/configuration with the list above; delete added rules by id; delete added schemas/operations by id (recorded in PROJECT_STATUS)."
+}

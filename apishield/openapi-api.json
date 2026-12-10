@@ -1,0 +1,60 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "cfplat demo API \u2014 api.md2labs.com",
+    "version": "2026-11-04",
+    "description": "Cloudflare Platform Demo (synthetic data only). Generated from phase1/src/apishield/inventory.ts; upload with validation_enabled=false, save operations, then enable."
+  },
+  "servers": [
+    {
+      "url": "https://api.md2labs.com"
+    }
+  ],
+  "paths": {
+    "/m2m/whoami": {
+      "get": {
+        "summary": "Machine-to-machine identity check (service token)",
+        "operationId": "get_api_m2m_whoami",
+        "tags": [
+          "cfplat-api",
+          "cfplat-m2m"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/m2m/inventory": {
+      "get": {
+        "summary": "Machine-to-machine inventory summary (service token)",
+        "operationId": "get_api_m2m_inventory",
+        "tags": [
+          "cfplat-api",
+          "cfplat-m2m"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check (JSON)",
+        "operationId": "get_api_health",
+        "tags": [
+          "cfplat-api",
+          "cfplat-health"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    }
+  }
+}

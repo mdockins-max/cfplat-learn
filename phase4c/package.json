@@ -1,0 +1,17 @@
+{
+	"name": "cfplat-ztc",
+	"private": true,
+	"type": "module",
+	"description": "Phase 4C: offline CLI container + cloudflared Tunnel container (cfplat-ztc). Isolated from phase1 so its newer Wrangler never touches the live Workers.",
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run",
+		"deploy": "wrangler deploy"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "5.20261101.1",
+		"typescript": "5.9.3",
+		"vitest": "3.2.7",
+		"wrangler": "4.156.0"
+	}
+}

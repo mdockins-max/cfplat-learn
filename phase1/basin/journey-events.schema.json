@@ -1,0 +1,17 @@
+{
+	"fields": [
+		{ "name": "event_id", "type": "string", "required": true },
+		{ "name": "ts_ms", "type": "int64", "required": true },
+		{ "name": "hop", "type": "string", "required": true },
+		{ "name": "name", "type": "string", "required": true },
+		{ "name": "svc", "type": "string", "required": false },
+		{ "name": "verity", "type": "string", "required": true },
+		{ "name": "blocked", "type": "bool", "required": true },
+		{ "name": "ms", "type": "int64", "required": false },
+		{ "name": "status", "type": "int32", "required": false },
+		{ "name": "colo", "type": "string", "required": false },
+		{ "name": "reason", "type": "string", "required": false },
+		{ "name": "path", "type": "string", "required": false },
+		{ "name": "ray", "type": "string", "required": false }
+	]
+}

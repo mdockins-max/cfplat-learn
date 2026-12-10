@@ -1,0 +1,29 @@
+// cfplat-zt — zt.md2labs.com (Zero Trust lab, Phase 4A: JWT inspector + service-token m2m demo)
+// Secrets (owner sets them; never in git/chat): CFPLAT_M2M_CLIENT_ID, CFPLAT_M2M_CLIENT_SECRET
+//   npx wrangler secret put CFPLAT_M2M_CLIENT_ID -c wrangler.cfplat-zt.jsonc
+//   npx wrangler secret put CFPLAT_M2M_CLIENT_SECRET -c wrangler.cfplat-zt.jsonc
+// 4B: DEVICE_AUD = Access app cfplat-zt-device (zt.md2labs.com/device, requires Gateway posture); accepted ONLY on /device*.
+// Rollback: main back to "src/internal-stub.ts", drop M2M_URL + durable_objects, deploy (or wrangler rollback 4a2c4a92 / ccd266bf).
+{
+	"name": "cfplat-zt",
+	"account_id": "00000000000000000000000000000000",
+	"main": "src/zt-main.ts",
+	"compatibility_date": "2026-10-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true },
+	"workers_dev": false,
+	"vars": {
+		"TEAM_DOMAIN": "your-team.cloudflareaccess.com",
+		"ACCESS_AUD": "0000000000000000000000000000000000000000000000000000000000000000",
+		"DEVICE_AUD": "0000000000000000000000000000000000000000000000000000000000000000",
+		"SERVICE_NAME": "cfplat-zt",
+		"EXPERIENCE": "zt",
+		"M2M_URL": "https://api.md2labs.com/m2m/whoami"
+	},
+	"durable_objects": {
+		"bindings": [{ "name": "JOURNEY", "class_name": "JourneyRoom", "script_name": "cfplat-journey" }]
+	},
+	// 4C: RPC to cfplat-ztc (no public route). cfplat-ztc binds back to this Worker's M2mBroker entrypoint.
+	"services": [{ "binding": "ZTC", "service": "cfplat-ztc", "entrypoint": "ZtcApi" }],
+	"routes": [{ "pattern": "zt.md2labs.com", "custom_domain": true }]
+}

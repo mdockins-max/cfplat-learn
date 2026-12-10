@@ -1,0 +1,19 @@
+// cfplat-portal — portal.md2labs.com (employee launcher)
+{
+	"name": "cfplat-portal",
+	"account_id": "00000000000000000000000000000000",
+	"main": "src/internal-stub.ts",
+	"compatibility_date": "2026-10-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true },
+	"vars": {
+		"TEAM_DOMAIN": "your-team.cloudflareaccess.com",
+		"ACCESS_AUD": "0000000000000000000000000000000000000000000000000000000000000000",
+		"SERVICE_NAME": "cfplat-portal",
+		"EXPERIENCE": "portal"
+	},
+	// Phase 3.6: portal.md2labs.com now served by cfplat-app. This script stays deployed as the ROLLBACK target only.
+	// Rollback: restore the route below and deploy, or PUT /workers/domains {service:"cfplat-portal", override_existing_origin:true}.
+	// "routes": [{ "pattern": "portal.md2labs.com", "custom_domain": true }]
+	"workers_dev": false
+}

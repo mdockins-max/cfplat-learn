@@ -1,0 +1,42 @@
+// cfplat-app — store.md2labs.com (retail + Shopping Assistant), bank.md2labs.com → cfplat-bank since Phase 6 (bankStub kept for rollback), portal.md2labs.com (employee portal + Internal AI, Phase 3.6)
+{
+	"name": "cfplat-app",
+	"account_id": "00000000000000000000000000000000",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-10-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true },
+	"vars": {
+		"TEAM_DOMAIN": "your-team.cloudflareaccess.com",
+		"ACCESS_AUD": "0000000000000000000000000000000000000000000000000000000000000000,0000000000000000000000000000000000000000000000000000000000000000,0000000000000000000000000000000000000000000000000000000000000000",
+		"SERVICE_NAME": "cfplat-app",
+		"EXPERIENCE": "platform",
+		"TURNSTILE_SITEKEY": "0x4AAAAAAA_PLACEHOLDER_SITEKEY",
+		"AI_DAILY_PAID_CAP_USD": "3"
+	},
+	"d1_databases": [
+		{ "binding": "DB", "database_name": "cfplat-core", "database_id": "00000000-0000-0000-0000-000000000000" }
+	],
+	"queues": {
+		"producers": [{ "binding": "ORDER_EVENTS", "queue": "cfplat-events" }],
+		"consumers": [
+			{ "queue": "cfplat-events", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3 }
+		]
+	},
+	"workflows": [
+		{ "name": "cfplat-order-fulfillment", "binding": "FULFILLMENT", "class_name": "OrderFulfillment" }
+	],
+	"ai": { "binding": "AI" },
+	// Phase 3.5 — R2 product media + KV catalog cache (both cfplat- prefixed, free tier)
+	"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "cfplat-assets" }],
+	"kv_namespaces": [{ "binding": "CACHE", "id": "22222222222222222222222222222222" }],
+	"durable_objects": {
+		"bindings": [{ "name": "JOURNEY", "class_name": "JourneyRoom", "script_name": "cfplat-journey" }]
+	},
+	"routes": [
+		{ "pattern": "store.md2labs.com", "custom_domain": true },
+		// bank.md2labs.com moved to cfplat-bank (Phase 6, 2026-11-01). Rollback: re-add this line and PUT the domain back (DEPLOYMENT_GUIDE).
+		// Phase 3.6: moved from cfplat-portal (rollback: re-attach to cfplat-portal, see DEPLOYMENT_GUIDE)
+		{ "pattern": "portal.md2labs.com", "custom_domain": true }
+	]
+}

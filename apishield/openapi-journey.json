@@ -1,0 +1,114 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "cfplat demo API \u2014 journey.md2labs.com",
+    "version": "2026-11-04",
+    "description": "Cloudflare Platform Demo (synthetic data only). Generated from phase1/src/apishield/inventory.ts; upload with validation_enabled=false, save operations, then enable."
+  },
+  "servers": [
+    {
+      "url": "https://journey.md2labs.com"
+    }
+  ],
+  "paths": {
+    "/ws": {
+      "get": {
+        "summary": "Live journey event feed (WebSocket upgrade)",
+        "operationId": "get_journey_ws",
+        "tags": [
+          "cfplat-journey",
+          "cfplat-websocket"
+        ],
+        "responses": {
+          "default": {
+            "description": "Switching Protocols (WebSocket) or JSON error"
+          }
+        }
+      }
+    },
+    "/api/policy-feed": {
+      "get": {
+        "summary": "Access + Gateway policy decisions (delayed analytics)",
+        "operationId": "get_journey_api_policy_feed",
+        "tags": [
+          "cfplat-journey",
+          "cfplat-poll"
+        ],
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/analytics": {
+      "get": {
+        "summary": "Delayed zone + Gateway analytics",
+        "operationId": "get_journey_api_analytics",
+        "tags": [
+          "cfplat-journey",
+          "cfplat-poll"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/lake": {
+      "get": {
+        "summary": "Basin SQL results (memoised; 12 refreshes/day)",
+        "operationId": "get_journey_api_lake",
+        "tags": [
+          "cfplat-journey"
+        ],
+        "parameters": [
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check (JSON)",
+        "operationId": "get_journey_health",
+        "tags": [
+          "cfplat-journey",
+          "cfplat-health"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    }
+  }
+}

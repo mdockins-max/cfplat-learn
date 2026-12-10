@@ -1,0 +1,39 @@
+// cfplat-bank — bank.md2labs.com (Phase 6): synthetic banking vertical.
+//   Access app "cfplat-bank — Flagship Demo Bank" gates the hostname; the Worker re-verifies the JWT (aud below).
+//   D1 cfplat-core (bank_* tables, bank-schema.sql) · Workflow cfplat-bank-settlement · R2 cfplat-assets (bank/checks/)
+//   Images binding (check deposits) · Browser Run binding (statement PDFs, Wave 1) · AI binding via AI Gateway demo-lab-gateway · JOURNEY DO · LEDGER → cfplat-ztc LedgerApi
+//   CORE (Hyperdrive cfplat-ledger) is added after the owner creates it (THIRD_PARTY_SETUP.md, build-out 2).
+// Optional secret (owner): CFPLAT_TURNSTILE_SECRET (same widget as the store; bank.md2labs.com is already in its domain list).
+// No workers.dev, no preview URLs. Rollback: DEPLOYMENT_GUIDE.md "Phase 6 rollback".
+{
+	"name": "cfplat-bank",
+	"account_id": "00000000000000000000000000000000",
+	"main": "src/bank-main.ts",
+	"compatibility_date": "2026-10-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true },
+	"workers_dev": false,
+	"preview_urls": false,
+	"vars": {
+		"TEAM_DOMAIN": "your-team.cloudflareaccess.com",
+		"ACCESS_AUD": "0000000000000000000000000000000000000000000000000000000000000000",
+		"SERVICE_NAME": "cfplat-bank",
+		"TURNSTILE_SITEKEY": "0x4AAAAAAA_PLACEHOLDER_SITEKEY",
+		"DEPOSITS_DAILY_CAP": "40",
+		"PDF_DAILY_CAP": "30"
+	},
+	"d1_databases": [{ "binding": "DB", "database_name": "cfplat-core", "database_id": "00000000-0000-0000-0000-000000000000" }],
+	"workflows": [{ "name": "cfplat-bank-settlement", "binding": "SETTLE", "class_name": "TransferSettlement" }],
+	"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "cfplat-assets" }],
+	"images": { "binding": "IMAGES" },
+	// Wave 1: Browser Run — statement PDFs (quickAction 'pdf', inline HTML, no network). Caps: 5/customer, PDF_DAILY_CAP/day.
+	"browser": { "binding": "BROWSER" },
+	"ai": { "binding": "AI" },
+	"durable_objects": {
+		"bindings": [{ "name": "JOURNEY", "class_name": "JourneyRoom", "script_name": "cfplat-journey" }]
+	},
+	"services": [{ "binding": "LEDGER", "service": "cfplat-ztc", "entrypoint": "LedgerApi" }],
+	"hyperdrive": [{ "binding": "CORE", "id": "a2551a873ce54990973cdd643e4e3d8b" }],
+	// Moved from cfplat-app with PUT /workers/domains override_existing_origin (same record + cert), 2026-11-01.
+	"routes": [{ "pattern": "bank.md2labs.com", "custom_domain": true }]
+}

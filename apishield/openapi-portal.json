@@ -1,0 +1,171 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "cfplat demo API \u2014 portal.md2labs.com",
+    "version": "2026-11-04",
+    "description": "Cloudflare Platform Demo (synthetic data only). Generated from phase1/src/apishield/inventory.ts; upload with validation_enabled=false, save operations, then enable."
+  },
+  "servers": [
+    {
+      "url": "https://portal.md2labs.com"
+    }
+  ],
+  "paths": {
+    "/api/ai": {
+      "post": {
+        "summary": "Internal AI assistant turn (dynamic route via AI Gateway)",
+        "operationId": "post_portal_api_ai",
+        "tags": [
+          "cfplat-portal",
+          "cfplat-ai-chat"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "maxLength": 800,
+                    "minLength": 1
+                  },
+                  "persona": {
+                    "type": "string",
+                    "enum": [
+                      "bob",
+                      "sarah",
+                      "alex"
+                    ]
+                  },
+                  "requestedModel": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "claude-sonnet-5",
+                      "gpt-4o-mini",
+                      "@cf/meta/llama-3.1-8b-instruct-fast"
+                    ]
+                  }
+                },
+                "required": [
+                  "message",
+                  "persona"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/ai/reset": {
+      "post": {
+        "summary": "Reset a persona chat history",
+        "operationId": "post_portal_api_ai_reset",
+        "tags": [
+          "cfplat-portal"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "persona": {
+                    "type": "string",
+                    "enum": [
+                      "bob",
+                      "sarah",
+                      "alex"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/ai/call/{callId}": {
+      "get": {
+        "summary": "AI call cost/details poll",
+        "operationId": "get_portal_api_ai_call_callId",
+        "tags": [
+          "cfplat-portal",
+          "cfplat-poll"
+        ],
+        "parameters": [
+          {
+            "name": "callId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/aig/log/{logId}": {
+      "get": {
+        "summary": "AI Gateway log verify for the reply footer (metadata.app must be Portal)",
+        "operationId": "get_portal_api_aig_log_logId",
+        "tags": [
+          "cfplat-portal",
+          "cfplat-ai-gateway"
+        ],
+        "parameters": [
+          {
+            "name": "logId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check (JSON)",
+        "operationId": "get_portal_health",
+        "tags": [
+          "cfplat-portal",
+          "cfplat-health"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    }
+  }
+}

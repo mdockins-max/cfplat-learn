@@ -1,0 +1,138 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "cfplat demo API \u2014 zt.md2labs.com",
+    "version": "2026-11-04",
+    "description": "Cloudflare Platform Demo (synthetic data only). Generated from phase1/src/apishield/inventory.ts; upload with validation_enabled=false, save operations, then enable."
+  },
+  "servers": [
+    {
+      "url": "https://zt.md2labs.com"
+    }
+  ],
+  "paths": {
+    "/api/m2m/run": {
+      "post": {
+        "summary": "Run the service-token M2M checks (calls api.md2labs.com)",
+        "operationId": "post_zt_api_m2m_run",
+        "tags": [
+          "cfplat-zt",
+          "cfplat-m2m"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/cli/run": {
+      "post": {
+        "summary": "Run an allow-listed CLI command in the container",
+        "operationId": "post_zt_api_cli_run",
+        "tags": [
+          "cfplat-zt",
+          "cfplat-sandbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cmd": {
+                    "type": "string",
+                    "pattern": "^[a-z-]{1,20}$"
+                  }
+                },
+                "required": [
+                  "cmd"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/tunnel/start": {
+      "post": {
+        "summary": "Start the Tunnel container",
+        "operationId": "post_zt_api_tunnel_start",
+        "tags": [
+          "cfplat-zt"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/tunnel/stop": {
+      "post": {
+        "summary": "Stop the Tunnel container",
+        "operationId": "post_zt_api_tunnel_stop",
+        "tags": [
+          "cfplat-zt"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/tunnel/status": {
+      "get": {
+        "summary": "Tunnel status poll",
+        "operationId": "get_zt_api_tunnel_status",
+        "tags": [
+          "cfplat-zt",
+          "cfplat-poll"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/device/upload": {
+      "post": {
+        "summary": "Device-posture DLP test upload (text/plain, \u2264 16 KiB)",
+        "operationId": "post_zt_device_upload",
+        "tags": [
+          "cfplat-zt",
+          "cfplat-upload"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check (JSON)",
+        "operationId": "get_zt_health",
+        "tags": [
+          "cfplat-zt",
+          "cfplat-health"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    }
+  }
+}

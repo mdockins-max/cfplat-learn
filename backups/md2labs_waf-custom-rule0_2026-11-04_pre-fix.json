@@ -1,0 +1,16 @@
+{
+  "zone": "md2labs.com (11111111111111111111111111111111)",
+  "phase": "http_request_firewall_custom",
+  "ruleset_id": "11daf74f68f047bea2153eb8d1b22bec",
+  "ruleset_version_before": "69",
+  "rule": {
+    "id": "a34f40bdcd80403baca692abb9f80d59",
+    "action": "block",
+    "description": "md2labs Injection Score lt 20 [Block]",
+    "enabled": true,
+    "expression": "(http.host wildcard r\"md2labs.com\" and cf.llm.prompt.injection_score lt 20)",
+    "last_updated": "2026-11-04T14:14:08.808988Z"
+  },
+  "api_gateway_operations_before": ["GET api-demo.md2labs.com/api/v1/accounts/{var1}/balance", "POST api-demo.md2labs.com/api/v1/transferFunds", "GET api-demo.md2labs.com/api/v1/users/{var1}/accounts"],
+  "note": "Created by the owner in the dashboard 2026-11-04 14:14 UTC. Backed up before the host-match fix. No secrets."
+}

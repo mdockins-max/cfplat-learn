@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Wrangler local state & build output
+.wrangler/
+.wrangler-v3/
+dist/
+build/
+.vite/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+
+# Secrets / certs — never commit
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+*.token
+
+# Test & coverage output
+coverage/
+.vitest/
+*.log
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*~

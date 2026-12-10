@@ -1,0 +1,36 @@
+{
+ "taken": "2026-11-03T22:28:39.404Z",
+ "note": "demo-lab-gateway + route AI_GW_Demo BEFORE the 2026-11-03 session-3 config (spend limits, app branch, guardrails/DLP block). Restore: PUT /ai-gateway/gateways/demo-lab-gateway with the `gateway` writable fields; POST /routes/381f05e7-a75d-4d2f-89d7-2546ca9c4ce0/deployments {version_id: d096da20-c894-4c34-bb23-ca0dbec48de2}.",
+ "gateway": {
+  "id": "demo-lab-gateway", "modified_at": "2026-11-02 13:17:15",
+  "rate_limiting_interval": 60, "rate_limiting_limit": 50, "rate_limiting_technique": "fixed",
+  "cache_ttl": 300, "log_management": 100000, "log_management_strategy": "DELETE_OLDEST", "logpush_public_key": null,
+  "authentication": true, "collect_logs": true, "cache_invalidate_on_update": false, "logpush": false, "wholesale": true, "byok_only": true,
+  "zdr": false, "log_classification": true, "store_id": "cc5a8fc7d01e45ab99f3beea86b67e75", "workers_ai_billing_mode": "postpaid",
+  "retry_max_attempts": null, "retry_delay": null, "retry_backoff": null,
+  "guardrails": {
+   "prompt": { "S1": "FLAG", "S2": "FLAG", "S3": "FLAG", "S4": "FLAG", "S5": "FLAG", "S6": "FLAG", "S7": "FLAG", "S8": "FLAG", "S9": "FLAG", "S10": "FLAG", "S11": "FLAG", "S12": "FLAG", "S13": "FLAG", "S14": "FLAG", "P1": "BLOCK" },
+   "response": { "S1": "FLAG", "S2": "FLAG", "S3": "FLAG", "S4": "FLAG", "S5": "FLAG", "S6": "FLAG", "S7": "FLAG", "S8": "FLAG", "S9": "FLAG", "S10": "FLAG", "S11": "FLAG", "S12": "FLAG", "S13": "FLAG", "S14": "FLAG", "P1": "FLAG" }
+  },
+  "dlp": { "enabled": true, "policies": [ { "id": "Policy 1", "enabled": true, "action": "FLAG",
+   "profiles": ["a0cabf16-7491-4c9a-ac02-f64cabc66394", "bdf84737-5046-46c7-8dff-eb792901c278", "8c426a20-34fb-4fdc-afa0-20b0590750dc", "c8932cc4-3312-4152-8041-f3f257122dc4", "e91a2360-da51-4fdf-9711-bcdecd462614", "9111845c-6a77-4c6e-af7e-0d51960b48a4", "d658f520-6ecb-4a34-a725-ba37243c2d28", "0e1a3432-c838-4b28-b13e-2958047fad7c"],
+   "check": ["RESPONSE", "REQUEST"] } ] },
+  "spend_limits": { "enabled": true, "rules": [] }
+ },
+ "routeVersion": {
+  "route_id": "381f05e7-a75d-4d2f-89d7-2546ca9c4ce0", "name": "AI_GW_Demo", "version_id": "d096da20-c894-4c34-bb23-ca0dbec48de2",
+  "data": [
+   { "id": "START", "outputs": { "next": { "elementId": "split-1784663885031" } }, "type": "start" },
+   { "id": "END", "outputs": {}, "type": "end" },
+   { "id": "split-1784663885031", "outputs": { "true": { "elementId": "model-1784663929985" }, "false": { "elementId": "split-1784664108398" } }, "type": "conditional", "properties": { "conditions": { "$and": [ { "$or": [ { "metadata.user": { "$eq": "bob" } } ] } ] } } },
+   { "id": "model-1784663929985", "outputs": { "success": { "elementId": "END" }, "fallback": { "elementId": "model-1784663981737" } }, "type": "model", "properties": { "provider": "anthropic", "model": "claude-sonnet-5", "timeout": 0, "retries": 0 } },
+   { "id": "model-1784663981737", "outputs": { "success": { "elementId": "END" }, "fallback": { "elementId": "model-1784664015984" } }, "type": "model", "properties": { "provider": "openai", "model": "gpt-4o-mini", "timeout": 0, "retries": 0 } },
+   { "id": "model-1784664015984", "outputs": { "success": { "elementId": "END" }, "fallback": { "elementId": "END" } }, "type": "model", "properties": { "provider": "workers-ai", "model": "@cf/meta/llama-4-scout-17b-16e-instruct", "timeout": 0, "retries": 0 } },
+   { "id": "split-1784664108398", "outputs": { "true": { "elementId": "model-1784664148236" }, "false": { "elementId": "model-1784664286207" } }, "type": "conditional", "properties": { "conditions": { "$and": [ { "$or": [ { "metadata.user": { "$eq": "sarah" } } ] } ] } } },
+   { "id": "model-1784664148236", "outputs": { "success": { "elementId": "END" }, "fallback": { "elementId": "model-1784664169329" } }, "type": "model", "properties": { "provider": "openai", "model": "gpt-4o-mini", "timeout": 0, "retries": 0 } },
+   { "id": "model-1784664169329", "outputs": { "success": { "elementId": "END" }, "fallback": { "elementId": "model-1784664197152" } }, "type": "model", "properties": { "provider": "anthropic", "model": "claude-sonnet-5", "timeout": 0, "retries": 0 } },
+   { "id": "model-1784664197152", "outputs": { "success": { "elementId": "END" }, "fallback": { "elementId": "END" } }, "type": "model", "properties": { "provider": "workers-ai", "model": "@cf/meta/llama-4-scout-17b-16e-instruct", "timeout": 0, "retries": 0 } },
+   { "id": "model-1784664286207", "outputs": { "success": { "elementId": "END" }, "fallback": { "elementId": "END" } }, "type": "model", "properties": { "provider": "workers-ai", "model": "@cf/meta/llama-4-scout-17b-16e-instruct", "timeout": 0, "retries": 0 } }
+  ]
+ }
+}

@@ -1,0 +1,402 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "cfplat demo API \u2014 store.md2labs.com",
+    "version": "2026-11-04",
+    "description": "Cloudflare Platform Demo (synthetic data only). Generated from phase1/src/apishield/inventory.ts; upload with validation_enabled=false, save operations, then enable."
+  },
+  "servers": [
+    {
+      "url": "https://store.md2labs.com"
+    }
+  ],
+  "paths": {
+    "/api/shop-assistant": {
+      "post": {
+        "summary": "Shopping assistant turn (dynamic route via AI Gateway)",
+        "operationId": "post_store_api_shop_assistant",
+        "tags": [
+          "cfplat-store",
+          "cfplat-ai-chat"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "minLength": 1
+                  },
+                  "history": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "user",
+                            "assistant"
+                          ]
+                        },
+                        "content": {
+                          "type": "string",
+                          "maxLength": 8000
+                        }
+                      },
+                      "required": [
+                        "role",
+                        "content"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/aig/log/{logId}": {
+      "get": {
+        "summary": "AI Gateway log verify for the reply footer (metadata.app must be Store)",
+        "operationId": "get_store_api_aig_log_logId",
+        "tags": [
+          "cfplat-store",
+          "cfplat-ai-gateway"
+        ],
+        "parameters": [
+          {
+            "name": "logId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/cart/add": {
+      "post": {
+        "summary": "Add a product to the cart",
+        "operationId": "post_store_cart_add",
+        "tags": [
+          "cfplat-store",
+          "cfplat-cart"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "product_id": {
+                    "type": "string",
+                    "pattern": "^p-[a-z0-9-]{2,32}$"
+                  },
+                  "qty": {
+                    "type": "string",
+                    "pattern": "^[0-9]{1,2}$"
+                  }
+                },
+                "required": [
+                  "product_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/cart/update": {
+      "post": {
+        "summary": "Update or remove a cart line",
+        "operationId": "post_store_cart_update",
+        "tags": [
+          "cfplat-store",
+          "cfplat-cart"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "product_id": {
+                    "type": "string",
+                    "pattern": "^p-[a-z0-9-]{2,32}$"
+                  },
+                  "qty": {
+                    "type": "string",
+                    "pattern": "^[0-9]{1,2}$"
+                  },
+                  "remove": {
+                    "type": "string",
+                    "enum": [
+                      "1"
+                    ]
+                  }
+                },
+                "required": [
+                  "product_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/checkout": {
+      "post": {
+        "summary": "Place the order (Turnstile when enabled)",
+        "operationId": "post_store_checkout",
+        "tags": [
+          "cfplat-store",
+          "cfplat-checkout"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "cf-turnstile-response": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/register": {
+      "post": {
+        "summary": "Create a store account",
+        "operationId": "post_store_register",
+        "tags": [
+          "cfplat-store"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "display_name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "display_name",
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "summary": "Store sign-in",
+        "operationId": "post_store_login",
+        "tags": [
+          "cfplat-store"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/auth/continue": {
+      "get": {
+        "summary": "One-time sign-in code \u2192 session cookie",
+        "operationId": "get_store_auth_continue",
+        "tags": [
+          "cfplat-store",
+          "cfplat-session"
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{48}$"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/logout": {
+      "get": {
+        "summary": "Sign out (clears the session cookie)",
+        "operationId": "get_store_logout",
+        "tags": [
+          "cfplat-store",
+          "cfplat-session"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/admin/inventory": {
+      "post": {
+        "summary": "Employee: set product stock",
+        "operationId": "post_store_admin_inventory",
+        "tags": [
+          "cfplat-store",
+          "cfplat-admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "product_id": {
+                    "type": "string",
+                    "pattern": "^p-[a-z0-9-]{2,32}$"
+                  },
+                  "stock": {
+                    "type": "string",
+                    "pattern": "^[0-9]{1,4}$"
+                  }
+                },
+                "required": [
+                  "product_id",
+                  "stock"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check (JSON)",
+        "operationId": "get_store_health",
+        "tags": [
+          "cfplat-store",
+          "cfplat-health"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    }
+  }
+}

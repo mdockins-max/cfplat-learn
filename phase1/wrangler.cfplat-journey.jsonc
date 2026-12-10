@@ -1,0 +1,23 @@
+// cfplat-journey — Phase 3: live request journey (journey.md2labs.com)
+{
+	"name": "cfplat-journey",
+	"account_id": "00000000000000000000000000000000",
+	"main": "src/journey.ts",
+	"compatibility_date": "2026-10-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true },
+	"vars": {
+		"TEAM_DOMAIN": "your-team.cloudflareaccess.com",
+		"ACCESS_AUD": "0000000000000000000000000000000000000000000000000000000000000000",
+		"SERVICE_NAME": "cfplat-journey",
+		"EXPERIENCE": "journey"
+	},
+	"durable_objects": {
+		"bindings": [{ "name": "JOURNEY", "class_name": "JourneyRoom" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["JourneyRoom"] }],
+	// Wave 1: Basin Pipelines stream cfplat_journey_events (HTTP ingest off). The DO tees allow-listed event fields to it.
+	// Read side: secret CFPLAT_BASIN_SQL_TOKEN (owner) for the fixed Basin SQL queries on /lake.
+	"pipelines": [{ "stream": "33333333333333333333333333333333", "binding": "LAKE" }],
+	"routes": [{ "pattern": "journey.md2labs.com", "custom_domain": true }]
+}

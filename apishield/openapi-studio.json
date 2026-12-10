@@ -1,0 +1,403 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "cfplat demo API \u2014 studio.md2labs.com",
+    "version": "2026-11-04",
+    "description": "Cloudflare Platform Demo (synthetic data only). Generated from phase1/src/apishield/inventory.ts; upload with validation_enabled=false, save operations, then enable."
+  },
+  "servers": [
+    {
+      "url": "https://studio.md2labs.com"
+    }
+  ],
+  "paths": {
+    "/api/playground": {
+      "post": {
+        "summary": "Streaming playground run (Workers AI via AI Gateway; SSE reply)",
+        "operationId": "post_studio_api_playground",
+        "tags": [
+          "cfplat-studio",
+          "cfplat-ai-chat"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "enum": [
+                      "@cf/meta/llama-4-scout-17b-16e-instruct",
+                      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+                      "@cf/mistralai/mistral-small-3.1-24b-instruct",
+                      "@cf/qwen/qwen3-30b-a3b-fp8",
+                      "@cf/google/gemma-4-26b-a4b-it",
+                      "@cf/meta/llama-3.2-3b-instruct"
+                    ]
+                  },
+                  "system": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "minLength": 1
+                  },
+                  "temperature": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1.5
+                  },
+                  "max_tokens": {
+                    "type": "integer",
+                    "minimum": 16,
+                    "maximum": 1024
+                  },
+                  "guard": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "model",
+                  "prompt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/compare": {
+      "post": {
+        "summary": "Compare up to 3 models in parallel",
+        "operationId": "post_studio_api_compare",
+        "tags": [
+          "cfplat-studio",
+          "cfplat-ai-chat"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "models": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "@cf/meta/llama-4-scout-17b-16e-instruct",
+                        "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+                        "@cf/mistralai/mistral-small-3.1-24b-instruct",
+                        "@cf/qwen/qwen3-30b-a3b-fp8",
+                        "@cf/google/gemma-4-26b-a4b-it",
+                        "@cf/meta/llama-3.2-3b-instruct"
+                      ]
+                    }
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "minLength": 1
+                  },
+                  "guard": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "models",
+                  "prompt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/rag": {
+      "post": {
+        "summary": "Knowledge-base question (Vectorize / AI Search)",
+        "operationId": "post_studio_api_rag",
+        "tags": [
+          "cfplat-studio",
+          "cfplat-ai-chat"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "minLength": 1
+                  },
+                  "engine": {
+                    "type": "string",
+                    "enum": [
+                      "vectorize",
+                      "aisearch",
+                      "both"
+                    ]
+                  },
+                  "baseline": {
+                    "type": "boolean"
+                  },
+                  "guard": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "question"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/agent": {
+      "post": {
+        "summary": "Agent run (read-only tools + run_code sandbox)",
+        "operationId": "post_studio_api_agent",
+        "tags": [
+          "cfplat-studio",
+          "cfplat-ai-chat",
+          "cfplat-sandbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "task": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "minLength": 1
+                  },
+                  "guard": {
+                    "type": "boolean"
+                  },
+                  "sandbox": {
+                    "type": "string",
+                    "enum": [
+                      "isolate",
+                      "linux"
+                    ]
+                  }
+                },
+                "required": [
+                  "task"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/kb/index": {
+      "post": {
+        "summary": "Re-index the knowledge base (\u2264 once per 10 min)",
+        "operationId": "post_studio_api_kb_index",
+        "tags": [
+          "cfplat-studio"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/aisearch/sync": {
+      "post": {
+        "summary": "Sync AI Search from R2",
+        "operationId": "post_studio_api_aisearch_sync",
+        "tags": [
+          "cfplat-studio"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/artifacts/save": {
+      "post": {
+        "summary": "Save agent output as an Artifacts commit",
+        "operationId": "post_studio_api_artifacts_save",
+        "tags": [
+          "cfplat-studio"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "output_id": {
+                    "type": "string",
+                    "pattern": "^ao_[0-9a-f]{32}$"
+                  }
+                },
+                "required": [
+                  "output_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/sandbox/rerun": {
+      "post": {
+        "summary": "Re-run code in the other sandbox",
+        "operationId": "post_studio_api_sandbox_rerun",
+        "tags": [
+          "cfplat-studio",
+          "cfplat-sandbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "run_id": {
+                    "type": "string",
+                    "pattern": "^sb_[0-9a-f]{32}$"
+                  },
+                  "env": {
+                    "type": "string",
+                    "enum": [
+                      "isolate",
+                      "linux"
+                    ]
+                  }
+                },
+                "required": [
+                  "run_id",
+                  "env"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/api/aig/log/{logId}": {
+      "get": {
+        "summary": "AI Gateway log verify for the reply footer (metadata.app must be Studio)",
+        "operationId": "get_studio_api_aig_log_logId",
+        "tags": [
+          "cfplat-studio",
+          "cfplat-ai-gateway"
+        ],
+        "parameters": [
+          {
+            "name": "logId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check (JSON)",
+        "operationId": "get_studio_health",
+        "tags": [
+          "cfplat-studio",
+          "cfplat-health"
+        ],
+        "responses": {
+          "default": {
+            "description": "See the app; responses are not validated"
+          }
+        }
+      }
+    }
+  }
+}

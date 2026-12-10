@@ -1,0 +1,21 @@
+{
+	"name": "cfplat-phase1",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"test": "vitest run",
+		"deploy:app": "wrangler deploy -c wrangler.cfplat-app.jsonc"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "^5.20261101.1",
+		"@types/pg": "^8.23.1",
+		"typescript": "^7.0.2",
+		"vitest": "^3.2.4",
+		"wrangler": "4.156.1"
+	},
+	"dependencies": {
+		"agents": "0.32.0",
+		"isomorphic-git": "1.44.10",
+		"pg": "^8.23.1"
+	}
+}

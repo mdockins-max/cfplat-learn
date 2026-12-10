@@ -1,0 +1,80 @@
+// cfplat-ztc — Phase 4C: offline CLI container + cloudflared Tunnel container. NO public surface.
+// Reached only via the service binding ZTC (entrypoint ZtcApi) from cfplat-zt, which enforces Access + employee-only.
+// Secret (owner sets it; never in git/chat): TUNNEL_TOKEN  →  npx wrangler secret put TUNNEL_TOKEN
+// Cost guards: CLI = lite, sleeps 5 min after last use; Tunnel = lite, max 1 instance, idle-stop 20 min, hard stop 30 min.
+// Rollback: remove the ZTC binding from cfplat-zt, then `npx wrangler delete` here (deletes the container apps too).
+// Phase 6 (build-out 2): CfplatLedger = synthetic core-banking Postgres for cfplat-bank (entrypoint LedgerApi).
+//   Secrets (owner): LEDGER_TUNNEL_TOKEN (tunnel cfplat-ledger), LEDGER_PG_PASSWORD (same value as the Hyperdrive config).
+//   Cost guards: basic, max 1 instance, idle-stop 15 min, hard stop 40 min. Rollback: remove the CfplatLedger container,
+//   binding and LedgerApi users (cfplat-bank LEDGER binding), add a deleted_classes migration, redeploy.
+{
+	"name": "cfplat-ztc",
+	"account_id": "00000000000000000000000000000000",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-10-01",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"enable_ctx_exports"
+	],
+	"observability": {
+		"enabled": true
+	},
+	"workers_dev": false,
+	"preview_urls": false,
+	"containers": [
+		{
+			"class_name": "CfplatCli",
+			"scheduling_policy": "durable_object"
+		},
+		{
+			"class_name": "CfplatTunnel",
+			"image": "docker.io/cloudflare/cloudflared:2026.10.7",
+			"instance_type": "lite",
+			"max_instances": 1
+		},
+		{
+			"class_name": "CfplatLedger",
+			"image": "docker.io/library/postgres:17.11-trixie",
+			"instance_type": "basic",
+			"max_instances": 1
+		}
+	],
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "CLI",
+				"class_name": "CfplatCli"
+			},
+			{
+				"name": "TUNNEL",
+				"class_name": "CfplatTunnel"
+			},
+			{
+				"name": "LEDGER",
+				"class_name": "CfplatLedger"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": [
+				"CfplatCli",
+				"CfplatTunnel"
+			]
+		},
+		{
+			"tag": "v2",
+			"new_sqlite_classes": [
+				"CfplatLedger"
+			]
+		}
+	],
+	"services": [
+		{
+			"binding": "ZT_BROKER",
+			"service": "cfplat-zt",
+			"entrypoint": "M2mBroker"
+		}
+	]
+}
