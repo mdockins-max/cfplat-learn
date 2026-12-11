@@ -34,3 +34,6 @@ Thumbs.db
 .idea/
 *.swp
 *~
+
+# temporary local deploy config (carries real account/resource IDs; never commit)
+*.deploy.tmp.jsonc

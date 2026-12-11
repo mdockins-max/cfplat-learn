@@ -22,7 +22,6 @@ A polished, multi-experience Cloudflare demonstration platform for SE use: retai
 | DEPLOYMENT_GUIDE.md | Per-phase deploy + teardown (filled as built) |
 | DEMO_SCENARIOS.md | Customer-facing demo scripts (filled per phase) |
 | TROUBLESHOOTING.md | Known issues + fixes (grows over time) |
-| docs/JOURNEY_INSTRUMENTATION.md | How the journey board gets its events, what is OBSERVED vs CONFIG, PQC and timing limits |
 
 ## Forking and iterating on this repo
 
