@@ -36,6 +36,8 @@ export function journeyPage(): string {
 		<div class="seg" role="group" aria-label="Speed">
 			<button data-s="1.45" onclick="setSpeed(this)">Cinematic</button><button data-s="0.85" class="on" onclick="setSpeed(this)">Normal</button><button data-s="0.5" onclick="setSpeed(this)">Fast</button>
 		</div>
+		<button class="iconbtn" id="pauseBtn" onclick="togglePause()" title="Pause the flow at the next hop (Space). While paused, hover any box that lit up to see exactly what this request did there.">❚❚ Pause</button>
+		<span class="obsbadge" id="obsMs" title="Sum of the per-hop times this Worker actually measured for the most recent request. Edge time before the Worker and browser time are not included."></span>
 		<button class="iconbtn" id="pidBtn" onclick="togglePhaseIds()" title="Show Ruleset Engine phase IDs (P)">Phase IDs</button>
 		<button class="iconbtn" onclick="demoBlock()" title="SIM: show the red block path (B)">${icon('waf', 16)} Demo block</button>
 		<button class="iconbtn polbtn on" id="polBtn" onclick="togglePolicy()" title="DELAYED-ANALYTICS: replays Access logins/denials and Gateway policy hits from logs (about 1–5 min late), polled every 30 s">Policy feed · on</button>
@@ -68,9 +70,10 @@ export function journeyPage(): string {
 		<button class="iconbtn" onclick="loadAnalytics()">${icon('analytics', 16)} Delayed analytics ▸</button>
 		<span class="disc" id="disc"></span>
 		<span class="spacer"></span>
-		<span class="kv mono">Hover a box for details · Keys: V view · F fullscreen · B demo block · P phase IDs · C clear · 1/2/3 speed</span>
+		<span class="kv mono">Pause (Space) then hover a lit box for what this request did there · V view · F fullscreen · B demo block · P phase IDs · C clear · 1/2/3 speed</span>
 	</div>
 	<div id="analyticsBox" class="ztcard" style="display:none"><div id="analytics" class="kv">Zone GraphQL analytics (24h) are loaded on demand, always labelled DELAYED, and never mixed with OBSERVED events.</div></div>
+	<div id="jtip" class="jtip" hidden></div>
 </div>
 <script type="application/json" id="jmodel">${model}</script>
 <style>
@@ -84,6 +87,8 @@ main.wide{padding-bottom:14px;padding-top:14px}
 .connbadge,.qbadge{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:600;color:var(--mut);border:1px solid var(--line2);border-radius:999px;padding:4px 11px}
 .connbadge.live{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
 .qbadge:empty{display:none}
+.obsbadge{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:600;color:var(--info);border:1px solid color-mix(in srgb,var(--info) 35%,transparent);border-radius:999px;padding:4px 11px}
+.obsbadge:empty{display:none}
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:3px;background:var(--panel)}
 .seg button{border:0;background:transparent;color:var(--mut);font:500 13px Inter,sans-serif;padding:6px 13px;border-radius:999px;cursor:pointer;transition:all .2s}
 .seg button.on{background:var(--txt);color:var(--bg)}
@@ -261,6 +266,22 @@ background-image:radial-gradient(var(--dots) 1px,transparent 1.2px);background-s
 .chip .chipx{fill:var(--mut);font:700 8px 'JetBrains Mono',monospace;letter-spacing:.06em;text-anchor:middle;transition:fill .3s}
 .chip.on rect{fill:color-mix(in srgb,var(--ok) 15%,transparent);stroke:var(--ok)}.chip.on .chipx{fill:var(--ok)}
 .chip.bad rect{fill:var(--bad-soft);stroke:var(--bad)}.chip.bad .chipx{fill:var(--bad)}
+/* paused-inspection panel: what one request did in one box */
+.jtip{position:fixed;z-index:70;width:min(430px,44vw);background:color-mix(in srgb,var(--panel) 94%,#000);border:1px solid var(--line2);border-radius:12px;padding:11px 13px;box-shadow:0 16px 44px #0009;pointer-events:none;color:var(--txt);font:400 12px/1.5 Inter,sans-serif}
+.jtip[hidden]{display:none}
+.jtip h4{margin:0;font:600 13px Inter,sans-serif;display:flex;align-items:center;gap:7px}
+.jtip h4 .pid{font:400 9.5px 'JetBrains Mono',monospace;color:var(--mut);margin-left:auto}
+.jtip .hint{color:var(--mut);font-size:11px;margin-top:3px}
+.jtip .row{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.jtip .row:first-of-type{margin-top:6px;padding-top:0;border-top:0}
+.jtip .row .top{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.jtip .row .nm{font:600 10.5px 'JetBrains Mono',monospace;color:var(--mut);letter-spacing:.02em}
+.jtip .row .ms{margin-left:auto;font:600 10.5px 'JetBrains Mono',monospace;color:var(--info)}
+.jtip .say{color:var(--txt)}
+.jtip .kv2{color:var(--mut);font:400 10.5px 'JetBrains Mono',monospace;margin-top:2px;word-break:break-word}
+.jtip .tot{margin-top:9px;padding-top:7px;border-top:1px solid var(--line2);color:var(--mut);font-size:11px}
+.jtip .tot b{color:var(--txt)}
+#pauseBtn.on{border-color:var(--hop);color:var(--hop)}
 </style>
 <script>
 (function(){
@@ -960,6 +981,133 @@ function dcLog(to, key, ev){ if (VS && NB[to] && NB[to].v) logVendor(to, key, ev
    timeline, but they light their box instead of replaying the whole journey. Late events for a request whose
    response already played are annotated, never replayed. */
 var DONE={}, SUBN={n:0,t:0};
+
+/* ---------- paused inspection: what THIS request did inside each box ----------
+   FACTS[key][node] holds the events the Worker actually reported for one request (one Ray ID).
+   Every sentence below is built from that event's detail. A box with no event for the request
+   says so instead of inventing one, and CONFIG-only boxes (DNS, Managed Rules) explain their
+   configured state and why the Worker cannot observe them. */
+var paused=false, FACTS={}, LASTKEY=null, KEYMS={}, TIPNODE=null;
+function record(key, node, ev){
+ LASTKEY=key;
+ var m=FACTS[key]||(FACTS[key]={});
+ var arr=m[node]||(m[node]=[]);
+ arr.push(ev); if (arr.length>6) arr.shift();
+ if (ev.ms!=null) KEYMS[key]=(KEYMS[key]||0)+(Number(ev.ms)||0);
+ refreshObs(key);
+}
+function refreshObs(key){
+ var e=$('obsMs'); if (!e) return;
+ var ms=KEYMS[key]||0, n=(FACTS[key]&&Object.keys(FACTS[key]).length)||0;
+ e.textContent=(ms||n)?('this request · '+(ms?ms+' ms':'0 ms')+' observed · '+n+' boxes'):'';
+}
+/* One plain sentence for what this box did on this request. */
+function explain(id, ev){
+ var d=ev.detail||{}, nm=String(ev.name);
+ if (nm==='edge.tls.terminated') return 'TLS '+(d.tls||'?')+' over '+(d.http||'?')+' terminated at '+(d.colo||'?')+(d.country?' ('+d.country+')':'');
+ if (nm==='edge.rules.passed') return 'Nothing at the edge blocked it: the request reached the Worker'+(d.botScore!=null?' (bot score '+d.botScore+')':'');
+ if (nm==='access.jwt.verified') return 'Access JWT verified inside the Worker · deny by default';
+ if (nm==='access.jwt.rejected') return 'Access JWT rejected ('+(d.result||'invalid')+') · the request stopped here';
+ if (nm==='access.service_token.verified') return 'Access service token verified';
+ if (nm==='access.service_token.denied') return 'Access service token denied · the request stopped here';
+ if (nm==='access.posture.verified') return 'Access device posture check passed';
+ if (nm==='access.m2m.worker_denied') return 'M2M call denied by the Worker';
+ if (nm.indexOf('access.login')===0) return 'Access login '+nm.split('.').pop()+' · app '+(d.app||'?')+(d.viaWarp?' · via WARP':'');
+ if (nm==='request.received') return (d.method||'')+' '+(d.host||'')+(d.path||'');
+ if (nm==='response.sent') return 'Response sent · HTTP '+(d.status||'?')+(d.csp?' · CSP '+d.csp:'');
+ if (nm==='d1.cart.write') return 'Saved to D1 → cart: '+d.qty+' × '+d.product;
+ if (nm==='d1.cart.update') return 'Saved to D1 → cart quantity set to '+d.qty;
+ if (nm==='d1.order.write') return 'Saved to D1 → order '+d.order+' for '+d.total;
+ if (nm==='d1.product.read') return 'Read from D1 → product '+d.product+' ('+(d.stock||'stock')+')';
+ if (nm==='d1.catalog.read') return 'Read from D1 → '+d.rows+' catalog rows'+(d.reason?' ('+d.reason+')':'');
+ if (nm==='d1.orders.read') return 'Read from D1 → '+d.rows+' orders';
+ if (nm==='d1.order.read') return 'Read from D1 → order '+(d.order||'');
+ if (nm==='d1.menu.read') return 'Read from D1 → '+d.rows+' menu rows';
+ if (nm==='d1.kitchen.read') return 'Read from D1 → kitchen queue';
+ if (nm==='d1.guest.create') return 'Saved to D1 → new guest record';
+ if (nm==='kv.catalog.hit') return 'KV cache HIT → '+d.key+' ('+d.rows+' rows) · no D1 read';
+ if (nm==='kv.catalog.miss') return 'KV cache MISS → '+d.key+' · fell through to D1';
+ if (nm==='kv.catalog.write') return 'Wrote to KV → '+d.key+' cached for '+(d.ttl_s||60)+' s';
+ if (nm==='kv.catalog.invalidated') return 'KV invalidated → '+d.key+(d.reason?' ('+d.reason+')':'');
+ if (nm==='kv.catalog.error') return 'KV read failed · fell back to D1';
+ if (nm==='r2.object.get') return 'Read from R2 → '+d.bucket+'/'+d.key+(d.bytes?' ('+Math.round(Number(d.bytes)/1024)+' KB)':'');
+ if (nm==='r2.object.miss') return 'R2 miss → '+d.key+' · served the code fallback';
+ if (nm==='turnstile.verified') return 'Turnstile siteverify passed · treated as human';
+ if (nm==='turnstile.blocked') return 'Turnstile siteverify failed · the request stopped here';
+ if (nm==='app.dlp.blocked') return 'App DLP blocked the prompt before AI Gateway · '+(d.kind||d.reason||'policy match');
+ if (nm==='ai.gateway.routing') return 'AI Gateway dynamic route · '+(d.user||'?')+' → '+(d.firstChoice||'?');
+ if (nm==='ai.gateway.dlp.blocked') return 'AI Gateway DLP blocked this call · '+(d.rule||d.kind||'policy match');
+ if (nm==='ai.gateway.guardrail.blocked') return 'Guardrails blocked this call · '+(d.rule||d.category||'policy match');
+ if (nm==='ai.gateway.log') return 'Gateway logged the call'+(d.cached?' · cache HIT':' · cache MISS')+(d.step!=null?' · step '+d.step:'');
+ if (nm==='ai.gateway.error') return 'Gateway call failed';
+ if (nm.indexOf('queue.')===0) return 'Queue '+(nm==='queue.order.enqueued'?'enqueued '+d.order:'message consumed'+(d.order_id?' '+d.order_id:''));
+ if (nm.indexOf('workflow.')===0) return 'Workflow '+(d.step||nm.split('.').pop());
+ if (nm.indexOf('ai-provider.')===0||nm.indexOf('workers-ai.')===0) return 'Model answered · '+(d.model||d.provider||'?');
+ if (nm.indexOf('waf.')===0) return ev.blocked?'WAF blocked · '+(d.reason||d.rule||'rule match'):'WAF passed';
+ if (nm.indexOf('gateway-policy.')===0) return 'Gateway '+(d.action||'pass')+' · '+(d.rule||'rule')+(d.category?' ('+d.category+')':'');
+ if (nm.indexOf('dlp.')===0) return 'DLP '+(d.action||'match')+' · '+(d.rule||'profile');
+ if (nm.indexOf('tunnel.')===0) return 'Tunnel → '+(d.domain||'private app');
+ return nm;
+}
+/* Boxes the Worker cannot observe: say what is configured, never claim an observation. */
+function nodeConfigNote(id){
+ if (id==='dns') return 'path only, never observed by the Worker — this hostname is a proxied Worker custom domain, so Cloudflare answers with its own anycast address and there is no origin A record or CNAME to fail over to';
+ if (id==='wafm') return 'CONFIG: two managed rulesets execute on every request; no managed-rule block was reported, because the request reached the Worker';
+ if (id==='wafc') return 'CONFIG: 14 custom rules; the cfplat skip rule lets these hosts past the legacy demo rules';
+ if (id==='access') return 'runs at the edge before the Worker — denials and logins are replayed from Access logs by the Policy feed';
+ if (id==='ddos4'||id==='ddos7') return 'always on and unmetered; it only surfaces when it mitigates';
+ if (id==='bots') return 'scored on every request, enforced in WAF custom rules that are skipped for these hosts';
+ if (id==='zaraz'||id==='cspc'||id==='precursor') return 'runs in the browser, so the Worker never sees it';
+ if (id==='cache'||id==='argo') return 'configured on the zone, but these Worker responses are dynamic';
+ var n=NB[id]||{}, note=String(n.note||'');
+ return note?note.split('. ')[0].slice(0,170):'';
+}
+function buildTip(id){
+ var n=NB[id]; if (!n) return '';
+ var key=LASTKEY, facts=(key&&FACTS[key]&&FACTS[key][id])||[];
+ var h='<h4>'+escH(n.label.split('|').join(' '))+(n.pid?'<span class="pid">'+escH(n.pid)+'</span>':'')+'</h4>';
+ if (!facts.length){
+  var note=nodeConfigNote(id);
+  h+='<div class="hint">No event from this box on this request'+(note?' — '+escH(note):'')+'.</div>';
+  return h;
+ }
+ facts.forEach(function(ev){
+  h+='<div class="row"><div class="top"><span class="nm">'+escH(ev.name)+'</span>'+
+   '<span class="verity '+escH(ev.verity)+'">'+escH(ev.verity)+'</span>'+
+   (ev.ms!=null?'<span class="ms">'+escH(String(ev.ms))+' ms</span>':'')+'</div>'+
+   '<div class="say">'+escH(explain(id,ev))+'</div>'+
+   (ev.blocked?'<div class="kv2">⛔ blocked at this phase</div>':'')+'</div>';
+ });
+ var ms=KEYMS[key]||0;
+ if (ms) h+='<div class="tot">Measured inside the Worker on this request: <b>'+ms+' ms</b> across '+Object.keys(FACTS[key]).length+' boxes. Edge time before the Worker and browser time are not included.</div>';
+ return h;
+}
+function moveTip(ev){
+ var t=$('jtip'); if (!t||t.hidden) return;
+ var pad=14, w=t.offsetWidth||380, hh=t.offsetHeight||150;
+ var x=ev.clientX+pad, y=ev.clientY+pad;
+ if (x+w>window.innerWidth-8) x=ev.clientX-w-pad;
+ if (y+hh>window.innerHeight-8) y=ev.clientY-hh-pad;
+ t.style.left=Math.max(8,x)+'px'; t.style.top=Math.max(8,y)+'px';
+}
+function hideTip(){ var t=$('jtip'); if (t) t.hidden=true; TIPNODE=null; }
+function showTip(ev){
+ var g=ev.target&&ev.target.closest?ev.target.closest('g.node'):null;
+ if (!g){ hideTip(); return; }
+ var t=$('jtip'); if (!t) return;
+ if (TIPNODE!==g.id){ t.innerHTML=buildTip(g.id.slice(2)); t.hidden=false; TIPNODE=g.id; }
+ moveTip(ev);
+}
+window.togglePause=function(){
+ paused=!paused;
+ var b=$('pauseBtn');
+ if (b){ b.classList.toggle('on',paused); b.textContent=paused?'▶ Resume':'❚❚ Pause'; }
+ if (paused){
+  var q=$('qbadge'); if (q) q.textContent='paused'+(Q.length?' · '+Q.length+' queued':'');
+  if (LASTKEY) refreshObs(LASTKEY);
+ } else hideTip();
+};
+
 function collapse(ev, to){
  var d=ev.detail||{}, now=Date.now();
  if (d.via){ if (to!=='browser'){ lightNode(to); setStat(to, statFor(ev,to)+' · via broker', false); } return; }
@@ -973,6 +1121,7 @@ async function play(ev){
  var wf=ev.ray && String(ev.ray).indexOf('wf-')===0;
  var hold=680*SPEED*adapt(), bad=!!ev.blocked;
  addTimeline(ev, true);
+ record(key, to, ev);
  var d0=ev.detail||{};
  if (DEVHOP[ev.hop]){ await devicePlay(ev, key, to); return; }
  if ((d0.sub || d0.via) && !bad){ collapse(ev, to); return; }
@@ -1044,6 +1193,7 @@ function nextEvent(){
 async function runner(){
  if (running) return; running=true;
  while (true){
+  if (paused){ $('qbadge').textContent='paused'+(Q.length?' · '+Q.length+' queued':''); await sleep(140); continue; }
   if (!Q.length || mode==='timeline'){ $('qbadge').textContent=''; await sleep(110); continue; }
   $('qbadge').textContent = Q.length>1 ? (Q.length-1)+' queued' : '';
   var ev=nextEvent(); if (!ev){ await sleep(60); continue; }
@@ -1113,7 +1263,7 @@ window.setMode=function(m){
 };
 window.setSpeed=function(b){ SPEED=parseFloat(b.dataset.s); Array.prototype.forEach.call(b.parentNode.children, function(x){ x.classList.toggle('on', x===b); }); };
 window.toggleFull=function(){ var st=$('stage'); if (document.fullscreenElement) document.exitFullscreen(); else if (st.requestFullscreen) st.requestFullscreen(); };
-window.clearEvents=function(){ if (ws && ws.readyState===1) ws.send(JSON.stringify({type:'clear'})); events=[]; Q.length=0; cursor={}; seen={}; $('tlBody').innerHTML=''; $('eventCount').textContent='0 events'; $('tlEmpty').style.display=''; };
+window.clearEvents=function(){ if (ws && ws.readyState===1) ws.send(JSON.stringify({type:'clear'})); events=[]; Q.length=0; cursor={}; seen={}; FACTS={}; KEYMS={}; LASTKEY=null; hideTip(); var o=$('obsMs'); if (o) o.textContent=''; $('tlBody').innerHTML=''; $('eventCount').textContent='0 events'; $('tlEmpty').style.display=''; };
 window.demoBlock=function(){ var r='sim-'+Date.now(); onEvent({id:r,ts:Date.now(),hop:'waf',name:'waf.block.demo',detail:{note:'SIM: illustrates the edge block path only. Real blocks come from Access, app DLP, budget guard and Turnstile denials.',reason:'SIM demo'},verity:'SIM',blocked:true,ray:r}); };
 window.loadAnalytics=async function(){
  var box=$('analyticsBox'); box.style.display=''; var a=$('analytics'); a.textContent='Loading…';
@@ -1142,10 +1292,25 @@ window.loadAnalytics=async function(){
 document.addEventListener('keydown', function(k){
  if (k.target && (k.target.tagName==='INPUT' || k.target.tagName==='TEXTAREA')) return;
  var key=k.key.toLowerCase();
- if (key==='f') toggleFull(); else if (key==='b') demoBlock(); else if (key==='c') clearEvents(); else if (key==='p') togglePhaseIds();
+ if (key===' '||key==='spacebar'){ k.preventDefault(); togglePause(); }
+ else if (key==='f') toggleFull(); else if (key==='b') demoBlock(); else if (key==='c') clearEvents(); else if (key==='p') togglePhaseIds();
  else if (key==='v') setArch(VS?'cf':'vs');
  else if (key==='1'||key==='2'||key==='3'){ var bs=document.querySelectorAll('[data-s]'); setSpeed(bs[+key-1]); }
 });
+/* paused inspection: hover a box that lit up to see what this request did there */
+(function(){
+ var g=$('graph'); if (!g) return;
+ g.addEventListener('mouseover', function(e){ if (paused) showTip(e); });
+ g.addEventListener('mousemove', function(e){ if (paused){ if (!TIPNODE) showTip(e); else moveTip(e); } });
+ g.addEventListener('mouseout', function(e){
+  if (!paused) return;
+  var n=e.target&&e.target.closest?e.target.closest('g.node'):null;
+  if (!n) return;
+  if (e.relatedTarget && n.contains(e.relatedTarget)) return;
+  hideTip();
+ });
+ window.addEventListener('scroll', hideTip, true);
+})();
 (function splitter(){
  var sp=$('split'), st=$('stage'), drag=false;
  sp.addEventListener('mousedown', function(e){ drag=true; e.preventDefault(); });
